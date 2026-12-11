@@ -30,6 +30,7 @@ function createApp() {
   app.use("/api/bloodbank", require("./routes/bloodbankRoutes"));
   app.use("/api/user", require("./routes/userRoutes"));
   app.use("/api/events", require("./routes/eventsRoutes"));
+  app.use("/api/colleges", require("./routes/collegeRoutes"));
   app.use("/api/public", require("./routes/publicRoutes"));
   app.use("/api/ai", require("./routes/aiRoutes"));
   app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));

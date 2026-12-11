@@ -49,6 +49,11 @@ function Navbar() {
               Events
             </Link>
           </li>
+          <li>
+            <Link to="/colleges" className="hover:text-red-500">
+              Colleges
+            </Link>
+          </li>
 
           {/* AUTH SECTION */}
           {!isLoggedIn ? (
@@ -71,6 +76,16 @@ function Navbar() {
 
               {open && (
                 <div className="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg overflow-hidden">
+                  <button
+                    onClick={() => {
+                      navigate("/college");
+                      setOpen(false);
+                    }}
+                    className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                  >
+                    My Colleges
+                  </button>
+
                   <button
                     onClick={() => {
                       if (role === "admin") navigate("/admin");
