@@ -48,6 +48,10 @@ function AdminNavbar() {
             Users
           </Link>
 
+          <Link to="/admin/colleges" className={linkClass("/admin/colleges")}>
+            Colleges
+          </Link>
+
           <Link to="/admin/events" className={linkClass("/admin/events")}>
             Events
           </Link>

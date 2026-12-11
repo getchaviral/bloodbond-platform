@@ -74,6 +74,11 @@ bloodbond-platform/
 │   │   └── userRoutes.js           # Request blood, donate (register as donor)
 │   ├── tests/
 │   │   ├── api.validation.test.js  # API validation test suite
+│   │   ├── aiRoutes.test.js        # AI assistant API tests
+│   │   ├── collegeRoutes.auth.test.js
+│   │   ├── collegeValidators.test.js
+│   │   ├── colleges.integration.test.js
+│   │   ├── organizationAuthorization.test.js
 │   │   └── rateLimit.test.js       # Rate limiter unit test
 │   ├── app.js                      # Express app factory
 │   ├── server.js                   # MongoDB connect + server start
@@ -184,11 +189,20 @@ npm install
 Create `backend/.env`:
 
 ```env
-MONGO_URI=mongodb://127.0.0.1:27017/bloodDonationDB
+MONGO_URI=mongodb://127.0.0.1:27017/bloodDonationDB?replicaSet=rs0&directConnection=true
 JWT_SECRET=your_secret_key
 PORT=5000
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
+
+MongoDB must run as a replica set. The Docker Compose healthcheck initializes a single-node `rs0` on first start and waits for its primary:
+
+```powershell
+docker compose up -d mongo
+docker exec bloodbond-mongo mongosh --quiet --eval "printjson({set:rs.conf()._id,state:rs.status().members[0].stateStr})"
+```
+
+The host-run backend URI is `mongodb://127.0.0.1:27017/bloodDonationDB?replicaSet=rs0&directConnection=true`; the backend container uses `mongodb://mongo:27017/bloodDonationDB?replicaSet=rs0`. For MongoDB outside Compose, set `replication.replSetName: rs0` on the existing server, restart it without deleting its data directory, and run `rs.initiate` once only if it has no replica-set configuration. Back up existing data before changing topology. The local integration test uses a separate database named with the `_test` suffix, for example `mongodb://127.0.0.1:27017/bloodbond_phase1_test?replicaSet=rs0&directConnection=true`.
 
 Start the backend server:
 
@@ -232,7 +246,7 @@ Open http://localhost:5173 in your browser.
 
 ### Option 2: Docker (3 Services)
 
-Run all services (frontend + backend + MongoDB) with a single command:
+Run all services (frontend + backend + MongoDB replica set) with a single command:
 
 ```powershell
 docker compose up --build
@@ -266,7 +280,7 @@ The login page has a **"Demo Credentials"** section with auto-fill buttons for q
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MONGO_URI` | `mongodb://127.0.0.1:27017/bloodDonationDB` | MongoDB connection string |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/bloodDonationDB?replicaSet=rs0&directConnection=true` | Local single-node replica-set connection |
 | `JWT_SECRET` | `your_secret_key` | Secret for signing JWT tokens |
 | `PORT` | `5000` | Backend server port |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed origins |
@@ -284,7 +298,7 @@ The login page has a **"Demo Credentials"** section with auto-fill buttons for q
 
 The `docker-compose.yml` sets these automatically for the backend service:
 
-- `MONGO_URI`: `mongodb://mongo:27017/bloodDonationDB`
+- `MONGO_URI`: `mongodb://mongo:27017/bloodDonationDB?replicaSet=rs0`
 - `JWT_SECRET`: `docker_jwt_secret_change_me`
 - `CORS_ORIGINS`: `http://localhost:5173,http://127.0.0.1:5173`
 - `VITE_API_URL`: `http://localhost:5000/api`
@@ -340,8 +354,12 @@ npm test
 ```
 
 Test suites:
-- **`api.validation.test.js`** — Validates register/login request validation (missing fields, invalid email, duplicate email, short password)
+- **`api.validation.test.js`** — Covers required registration fields, invalid login email, missing auth, and invalid blood group
 - **`rateLimit.test.js`** — Verifies the in-memory rate limiter blocks requests after exceeding the limit
+- **`aiRoutes.test.js`** — Covers assistant validation, local response, and rate limiting
+- **Phase 1 college tests** — Validator, authorization, and route-auth tests run without MongoDB. The college API lifecycle test requires `PHASE1_TEST_MONGO_URI` to point to a dedicated replica-set database whose name ends in `_test`; it removes only records created by the test and never drops the database.
+
+Set `PHASE1_TEST_MONGO_URI` in `backend/.env` or the process environment before running `npm --prefix backend test` to execute the database-backed test.
 
 ---
 

@@ -21,6 +21,9 @@ import DonateBlood from "./pages/user/DonateBlood";
 import AdminBenefit from "./pages/admin/AdminBenefit";
 import PublicEvents from "./pages/PublicEvents";
 import PublicEventDetails from "./pages/PublicEventDetails";
+import CollegeDirectory from "./pages/colleges/CollegeDirectory";
+import CollegeDashboard from "./pages/college/CollegeDashboard";
+import ManageColleges from "./pages/admin/ManageColleges";
 
 
 
@@ -39,6 +42,7 @@ function App() {
         <Route path="/rewards" element={<Rewards />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/colleges" element={<CollegeDirectory />} />
 
         {/* Admin */}
         <Route
@@ -46,6 +50,14 @@ function App() {
           element={
             <ProtectedRoute role="admin">
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/colleges"
+          element={
+            <ProtectedRoute role="admin">
+              <ManageColleges />
             </ProtectedRoute>
           }
         />
@@ -124,6 +136,22 @@ function App() {
           element={
             <ProtectedRoute role="user">
               <UserDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/college"
+          element={
+            <ProtectedRoute>
+              <CollegeDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/college/:collegeId"
+          element={
+            <ProtectedRoute>
+              <CollegeDashboard />
             </ProtectedRoute>
           }
         />

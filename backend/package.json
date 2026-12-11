@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "db:phase1-indexes": "node scripts/phase1Indexes.js"
   },
   "keywords": [],
   "author": "",
